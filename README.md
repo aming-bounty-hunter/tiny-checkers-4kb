@@ -4,12 +4,45 @@
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/aming-bounty-hunter/tiny-checkers-4kb/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/aming-bounty-hunter/tiny-checkers-4kb/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-A deterministic bitboard checkers engine: PVS alpha-beta with late-move reductions, a Texel-tuned evaluation and an exact three-king endgame table, paced by node counts.
+A deterministic English-draughts engine in 4 KB of Python. `main.py` is the
+`makefun compress` packing of a ~9.6 KB readable source.
+
+- 36-bit padded bitboards (square (x,y) is bit (9y+x)/2): every diagonal is a
+  shift by 4 or 5; moves are xor tuples; captures by depth-first search from
+  the pieces that can capture.
+- Iterative-deepening PVS with a game-long transposition table, killers,
+  history and late-move reductions; forced captures searched out; quiet
+  leaves evaluated without a call into the search.
+- Evaluation fitted by logistic regression to ~280k quiet positions from
+  house-vs-house and own games: men values by square at 24 and at 0 pieces,
+  king squares, king value and mobility, men en prise, tempo, material by
+  piece count. It fades toward the draw score as the 40-ply no-capture count
+  passes 16.
+- Exact 1-v-1 and 2-v-1 king endings (retrograde table built at start-up,
+  40-ply rule included). Against opponents rated under 1500 a draw counts
+  a quarter of a man against us.
+- No clock: a node governor (36M nodes a trial, shared over the games left,
+  a third against opponents under 1100; per move the game's rest over the
+  moves expected, 3k to 100k nodes). A lone legal move is played at once.
+
+## Practice
+
+| trial | Elo | W/D/L | spare plies | clock used |
+|---:|---:|---|---:|---:|
+| 0 | 1493 | 5/14/5 | 1542 | 142 s |
+| 1 | 1477 | 9/10/5 | 2544 | 137 s |
+| 2 | 1485 | 6/11/7 | 1819 | 125 s |
+| 3 | 1502 | 7/13/4 | 2028 | 188 s |
+| 4 | 1482 | 5/15/4 | 1321 | 130 s |
+| 5 | 1515 | 5/13/6 | 1359 | 128 s |
+| 6 | 1455 | 6/13/5 | 1765 | 127 s |
+
+Mean Elo 1487.0 over 7 practice instances (kit `grade-local`, process driver, live + replay: every replay matched).
 
 ## Run it
 
 ```sh
-node ../tiny-checkers-01-run-20261201-kit/cli/makefun.mjs grade-local --kit ../tiny-checkers-01-run-20261201-kit --bot . --instances 3
+node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot . --driver process --instances 7
 ```
 
 ---
