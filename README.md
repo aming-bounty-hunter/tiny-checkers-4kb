@@ -21,23 +21,24 @@ A deterministic English-draughts engine in 4 KB of Python. `main.py` is the
 - Exact 1-v-1 and 2-v-1 king endings (retrograde table built at start-up,
   40-ply rule included). Against opponents rated under 1500 a draw counts
   a quarter of a man against us.
-- No clock: a node governor (36M nodes a trial, shared over the games left,
+- No clock: a node governor (40M nodes a trial, shared over the games left,
   a third against opponents under 1100; per move the game's rest over the
-  moves expected, 3k to 100k nodes). A lone legal move is played at once.
+  moves expected, 3k to 100k nodes; doubled for a move whose best line drops
+  by 30 between iterations). A lone legal move is played at once.
 
 ## Practice
 
 | trial | Elo | W/D/L | spare plies | clock used |
 |---:|---:|---|---:|---:|
-| 0 | 1493 | 5/14/5 | 1542 | 142 s |
-| 1 | 1477 | 9/10/5 | 2544 | 137 s |
-| 2 | 1485 | 6/11/7 | 1819 | 125 s |
-| 3 | 1502 | 7/13/4 | 2028 | 188 s |
-| 4 | 1482 | 5/15/4 | 1321 | 130 s |
-| 5 | 1515 | 5/13/6 | 1359 | 128 s |
-| 6 | 1455 | 6/13/5 | 1765 | 127 s |
+| 0 | 1558 | 6/11/7 | 1670 | 164 s |
+| 1 | 1539 | 5/13/6 | 1462 | 150 s |
+| 2 | 1531 | 2/17/5 | 524 | 144 s |
+| 3 | 1476 | 3/14/7 | 917 | 141 s |
+| 4 | 1481 | 6/11/7 | 1703 | 144 s |
+| 5 | 1558 | 3/17/4 | 846 | 143 s |
+| 6 | 1569 | 7/12/5 | 2005 | 141 s |
 
-Mean Elo 1487.0 over 7 practice instances (kit `grade-local`, process driver, live + replay: every replay matched).
+Mean Elo 1530.3 over 7 practice instances (kit `grade-local`, process driver, live + replay: every replay matched).
 
 ## Run it
 
