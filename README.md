@@ -5,40 +5,41 @@
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/aming-bounty-hunter/tiny-checkers-4kb/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
 A deterministic English-draughts engine in 4 KB of Python. `main.py` is the
-`makefun compress` packing of a ~9.6 KB readable source.
+`makefun compress` packing of a ~10 KB readable source.
 
-- 36-bit padded bitboards (square (x,y) is bit (9y+x)/2): every diagonal is a
-  shift by 4 or 5; moves are xor tuples; captures by depth-first search from
-  the pieces that can capture.
-- Iterative-deepening PVS with a game-long transposition table, killers,
-  history and late-move reductions; forced captures searched out; quiet
-  leaves evaluated without a call into the search.
-- Evaluation fitted by logistic regression to ~280k quiet positions from
-  house-vs-house and own games: men values by square at 24 and at 0 pieces,
-  king squares, king value and mobility, men en prise, tempo, material by
-  piece count. It fades toward the draw score as the 40-ply no-capture count
-  passes 16.
-- Exact 1-v-1 and 2-v-1 king endings (retrograde table built at start-up,
-  40-ply rule included). Against opponents rated under 1500 a draw counts
-  a quarter of a man against us.
-- No clock: a node governor (40M nodes a trial, shared over the games left,
-  a third against opponents under 1100; per move the game's rest over the
-  moves expected, 3k to 100k nodes; doubled for a move whose best line drops
-  by 30 between iterations). A lone legal move is played at once.
+- 36-bit padded bitboards (square (x,y) is bit (9y+x)/2); moves are xor
+  tuples; captures by depth-first search from the pieces that can capture.
+- Iterative-deepening PVS, game-long transposition table, killers, history,
+  late-move reductions; forced captures searched out.
+- Evaluation fitted by logistic regression to house and own games: men and
+  king values by square and piece count, king mobility, men en prise, tempo;
+  faded toward the draw score past 16 plies without a capture.
+- Exact king-only endings of 2 to 5 pieces: a retrograde table (7.8M
+  positions, 40-ply rule included) built at start-up, before the first game.
+  Its draws and our wins are exact; a house win is left to the search.
+- No clock in the search: 56M nodes a trial shared over the games left; per
+  move the game's rest over the moves expected (3k-140k nodes, doubled when
+  the best line drops by 30). A guard shrinks the budget only if the clock
+  left cannot cover it at the pace so far.
 
 ## Practice
 
-| trial | Elo | W/D/L | spare plies | clock used |
-|---:|---:|---|---:|---:|
-| 0 | 1558 | 6/11/7 | 1670 | 164 s |
-| 1 | 1539 | 5/13/6 | 1462 | 150 s |
-| 2 | 1531 | 2/17/5 | 524 | 144 s |
-| 3 | 1476 | 3/14/7 | 917 | 141 s |
-| 4 | 1481 | 6/11/7 | 1703 | 144 s |
-| 5 | 1558 | 3/17/4 | 846 | 143 s |
-| 6 | 1569 | 7/12/5 | 2005 | 141 s |
+The kit's env (schedule, ballots, house), practice instances 0-6, two house
+seeds each, clock frozen:
 
-Mean Elo 1530.3 over 7 practice instances (kit `grade-local`, process driver, live + replay: every replay matched).
+| instance | Elo | W/D/L |
+|---:|---|---|
+| 0 | 1537, 1582 | 3/17/4, 7/14/3 |
+| 1 | 1476, 1550 | 3/13/8, 5/16/3 |
+| 2 | 1519, 1504 | 3/15/6, 4/15/5 |
+| 3 | 1502, 1492 | 8/11/5, 10/7/7 |
+| 4 | 1579, 1544 | 8/9/7, 6/11/7 |
+| 5 | 1557, 1577 | 3/17/4, 5/14/5 |
+| 6 | 1535, 1543 | 8/9/7, 3/16/5 |
+
+Mean 1535.5 over 14 trials; the previous release on the same instances and
+seeds 1507.0 (paired +28.5, 90% CI +5.5 to +51.5). Kit `grade-local`
+trial 0: 1540 (5/14/5, 212 s of clock).
 
 ## Run it
 
